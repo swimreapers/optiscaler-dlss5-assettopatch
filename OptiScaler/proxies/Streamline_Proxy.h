@@ -415,9 +415,9 @@ class StreamlineProxy
                 // after Streamline's early hardware capability query. Do not overwrite the
                 // user's real-DLSSG selection or terminate before that layer can redirect the
                 // NVNGX runtime. Actual feature creation still determines whether FG can run.
-                LOG_WARN("Streamline reports real DLSSG unsupported ({}); continuing for an external "
-                         "compatibility layer",
-                         static_cast<int>(dlssgSupport));
+                LOG_WARN(
+                    "Streamline reports real DLSSG unsupported ({}); continuing for an external compatibility layer",
+                    static_cast<int>(dlssgSupport));
             }
             else
             {
