@@ -406,19 +406,18 @@ class StreamlineProxy
         State::Instance().optiSlInitInProgress = false;
 
         sl::AdapterInfo adapterInfo {};
-        if (StreamlineProxy::IsFeatureSupported()(sl::kFeatureDLSS_G, adapterInfo) != sl::Result::eOk)
+        const auto dlssgSupport = StreamlineProxy::IsFeatureSupported()(sl::kFeatureDLSS_G, adapterInfo);
+        if (dlssgSupport != sl::Result::eOk)
         {
             if (State::Instance().activeFgNvngx == FGNvngxReplacement::None)
             {
-                Config::Instance()->FGNvngxReplacement = FGNvngxReplacement::Nukems;
-                Config::Instance()->SaveIni();
-
-                MessageBoxW(NULL,
-                            L"You've tried to use real DLSSG, but it's not supported\n"
-                            "Opti will try to use a replacement, restart the game",
-                            L"No DLSSG Support", MB_ICONWARNING | MB_OK);
-
-                std::exit(1);
+                // RTX 20/30 compatibility layers such as dlssg_for_sm86 can expose DLSSG
+                // after Streamline's early hardware capability query. Do not overwrite the
+                // user's real-DLSSG selection or terminate before that layer can redirect the
+                // NVNGX runtime. Actual feature creation still determines whether FG can run.
+                LOG_WARN("Streamline reports real DLSSG unsupported ({}); continuing for an external "
+                         "compatibility layer",
+                         static_cast<int>(dlssgSupport));
             }
             else
             {
