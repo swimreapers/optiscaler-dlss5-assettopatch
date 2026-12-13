@@ -1271,6 +1271,7 @@ HRESULT FGHooks::FGPresent(IDXGISwapChain* This, UINT SyncInterval, UINT Flags,
             if (StreamlineProxy::PCLSetMarker() != nullptr)
             {
                 const uint32_t frameId = (uint32_t) fg->FrameCount();
+                LOG_DEBUG("DLSSG Present marker frame: {}, Reflex frame: {}", frameId, state.reflexFrameId);
                 tokenResult = StreamlineProxy::GetNewFrameToken()(localToken, &frameId);
 
                 if (tokenResult == sl::Result::eOk)
