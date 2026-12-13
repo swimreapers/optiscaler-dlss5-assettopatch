@@ -93,8 +93,8 @@ class StreamlineProxy
             State::Instance().optiSlInterposer = _dll;
             auto slCommonPath = localSlPath / L"sl.common.dll";
             State::Instance().optiSlCommon = NtdllProxy::LoadLibraryExW_Ldr(slCommonPath.c_str(), NULL, NULL);
-            auto dlssgPath = localSlPath / L"nvngx_dlssg.dll"; // TODO: maybe some search?
-            State::Instance().optiDLSSG = NtdllProxy::LoadLibraryExW_Ldr(dlssgPath.c_str(), NULL, NULL);
+            // Do not preload a second NGX runtime. Streamline/NGX selects the actual
+            // runtime later; an external compatibility provider may already own it.
 
             return HookStreamline(_dll);
         }
