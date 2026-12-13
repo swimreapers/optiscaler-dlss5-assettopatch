@@ -458,8 +458,8 @@ bool DLSSG_Dx12::Dispatch()
 
     auto frameId = static_cast<uint32_t>(willDispatchFrame);
 
-    LOG_DEBUG("DLSSG dispatch frame: {}, FG counter: {}, Reflex frame: {}, generated frames: {}", frameId,
-              _frameCount, state.reflexFrameId, _framesToInterpolate);
+    LOG_DEBUG("DLSSG dispatch frame: {}, FG counter: {}, Reflex frame: {}, generated frames: {}", frameId, _frameCount,
+              state.reflexFrameId, _framesToInterpolate);
 
     auto tokenResult = StreamlineProxy::GetNewFrameToken()(frameToken, &frameId);
     if (tokenResult != sl::Result::eOk)
