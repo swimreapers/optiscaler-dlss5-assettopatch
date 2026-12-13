@@ -61,6 +61,24 @@ HMODULE LibraryLoadHooks::LoadLibraryCheckW(std::wstring libName, LPCWSTR lpLibF
 
     const bool pathInsideLocalSlPath = Util::IsSubpath(path, normalizedLocalSlPath);
 
+    // When SM86 has already selected its runtime, do not introduce the bundled
+    // Streamline copy. Only redirect our own bundle, never SM86's load or an
+    // unrelated game's runtime. GetModuleHandleEx adds the reference expected
+    // by the caller of LoadLibrary. Do not load SM86 ourselves: its provider
+    // must initialize and select its runtime first.
+    if (pathInsideLocalSlPath && std::filesystem::path(normalizedPath).filename() == L"nvngx_dlssg.dll" &&
+        State::Instance().activeFgOutput == FGOutput::DLSSG &&
+        State::Instance().activeFgNvngx == FGNvngxReplacement::None)
+    {
+        auto sm86Runtime = Util::ExePath().parent_path() / L"dlssg_sm86" / L"runtime" / L"nvngx_dlssg.dll";
+        HMODULE runtime = nullptr;
+        if (GetModuleHandleExW(0, sm86Runtime.c_str(), &runtime))
+        {
+            LOG_INFO("DLSSG runtime reuse: SM86 runtime selected instead of {}", libNameA);
+            return runtime;
+        }
+    }
+
     // exe path
     auto exePath = Util::ExePath().parent_path().wstring();
 
